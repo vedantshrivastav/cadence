@@ -42,5 +42,5 @@ const styles = StyleSheet.create({
     borderColor: colors.borderStrong,
     ...shadow.float,
   },
-  text: { fontWeight: '600' },
+  text: { fontWeight: '500' },
 });
