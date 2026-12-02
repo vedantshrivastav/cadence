@@ -36,7 +36,7 @@ export function TextField({ label, error, style, ...rest }: Props) {
 
 const styles = StyleSheet.create({
   wrap: { gap: spacing.xs },
-  label: { fontWeight: '600' },
+  label: { fontWeight: '500' },
   input: {
     minHeight: 48,
     paddingHorizontal: spacing.md,
