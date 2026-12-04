@@ -57,6 +57,6 @@ export function AnnouncementItem({ item }: { item: Announcement }) {
 const styles = StyleSheet.create({
   pinned: { borderWidth: 1 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
-  title: { fontWeight: '600' },
+  title: { fontWeight: '500' },
   footer: { flexDirection: 'row', justifyContent: 'space-between' },
 });
