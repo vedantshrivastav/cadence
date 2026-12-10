@@ -64,6 +64,6 @@ const styles = StyleSheet.create({
   icon: { width: 44, height: 44, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   iconText: { fontSize: 22, lineHeight: 28 },
   flex: { flex: 1, gap: 2 },
-  title: { fontWeight: '600' },
+  title: { fontWeight: '500' },
   pressed: { opacity: 0.7 },
 });
