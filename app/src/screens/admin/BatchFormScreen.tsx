@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
   field: { gap: spacing.sm },
   days: { flexDirection: 'row', gap: spacing.xs },
   day: { flex: 1, height: 36, borderRadius: radius.sm, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  dayText: { fontWeight: '700' },
+  dayText: { fontWeight: '500' },
   slotRow: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm },
   flex: { flex: 1 },
 });
