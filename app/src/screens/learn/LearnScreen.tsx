@@ -171,7 +171,7 @@ function Empty({ title, body }: { title: string; body: string }) {
 const styles = StyleSheet.create({
   tabs: { flexDirection: 'row', gap: spacing.sm },
   spinner: { marginTop: spacing.xl },
-  bold: { fontWeight: '600' },
+  bold: { fontWeight: '500' },
   list: { gap: spacing.sm },
   filters: { gap: spacing.sm },
   empty: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xl },
