@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
   code: { textAlign: 'center', letterSpacing: 12, fontSize: fontSize.xl },
   links: { gap: spacing.sm },
   flex: { flex: 1 },
-  bold: { fontWeight: '600' },
+  bold: { fontWeight: '500' },
   spacer: { flexGrow: 1, minHeight: spacing.xl },
   textCenter: { textAlign: 'center' },
 });
