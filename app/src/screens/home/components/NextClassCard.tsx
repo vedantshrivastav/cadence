@@ -11,6 +11,7 @@ import {
 import HapticFeedback from 'react-native-haptic-feedback';
 
 import { AppText } from '@/components/AppText';
+import { Button } from '@/components/Button';
 import { MeetLogo } from '@/components/MeetLogo';
 import { Card, Stave } from '@/components/Card';
 import {
@@ -24,6 +25,7 @@ import {
 import type { MyClass } from '@/types/api';
 import {
   formatClassStart,
+  formatDate,
   formatHHmm,
   JOIN_OPENS_BEFORE_MS,
   MS,
@@ -46,13 +48,22 @@ interface Props {
   onJoin: () => void;
   /** Called after the Meet link is copied (Home shows the toast). */
   onCopied: () => void;
+  /** Opens Plans when the subscription ends before this class. */
+  onRenew: () => void;
 }
 
 /**
  * The next class. The start time is the one big figure, written on the stave with the
  * instrument as its note head. The off-white Join button is the brightest thing on Home.
  */
-export function NextClassCard({ cls, now, joining, onJoin, onCopied }: Props) {
+export function NextClassCard({
+  cls,
+  now,
+  joining,
+  onJoin,
+  onCopied,
+  onRenew,
+}: Props) {
   const start = cls.nextClassAt ? new Date(cls.nextClassAt) : null;
   const end = start
     ? new Date(start.getTime() + (cls.durationMinutes ?? 60) * MS.MINUTE)
@@ -60,6 +71,11 @@ export function NextClassCard({ cls, now, joining, onJoin, onCopied }: Props) {
   const isLive = !!start && !!end && now >= start && now < end;
   const msToStart = start ? start.getTime() - now.getTime() : Infinity;
   const canJoin = isLive || msToStart <= JOIN_OPENS_BEFORE_MS;
+  // No grace period: a class that starts after the plan ends can't be joined.
+  const planEnd = cls.subscriptionEndsAt
+    ? new Date(cls.subscriptionEndsAt)
+    : null;
+  const planEnded = !!start && !!planEnd && start >= planEnd;
 
   // ----- Entrance: one fade + rise -----
   const enter = useRef(new Animated.Value(0)).current;
@@ -143,63 +159,74 @@ export function NextClassCard({ cls, now, joining, onJoin, onCopied }: Props) {
           </AppText>
         </View>
 
-        <View style={styles.actions}>
-          {canJoin ? (
+        {planEnded && planEnd ? (
+          <View style={styles.renew}>
+            <AppText color="textSecondary">
+              {`Your plan ${planEnd <= now ? 'ended' : 'ends'} on ${formatDate(
+                planEnd,
+              )}. Renew to join this class.`}
+            </AppText>
+            <Button title="Renew plan" onPress={onRenew} />
+          </View>
+        ) : (
+          <View style={styles.actions}>
+            {canJoin ? (
+              <Pressable
+                onPress={onJoin}
+                disabled={joining}
+                accessibilityRole="button"
+                accessibilityLabel="Join on Google Meet"
+                accessibilityState={{ busy: joining }}
+                style={({ pressed }) => [
+                  styles.control,
+                  styles.join,
+                  pressed && styles.pressed,
+                ]}
+              >
+                {joining ? (
+                  <ActivityIndicator color={colors.onPrimary} />
+                ) : (
+                  <>
+                    <MeetLogo size={size.icon} color={colors.onPrimary} />
+                    <AppText variant="bodyMedium" color="onPrimary">
+                      Join on Google Meet
+                    </AppText>
+                  </>
+                )}
+              </Pressable>
+            ) : (
+              <View
+                accessible
+                accessibilityRole="button"
+                accessibilityState={{ disabled: true }}
+                style={[styles.control, styles.join, styles.joinDisabled]}
+              >
+                <AppText variant="bodyMedium" color="muted">
+                  {`Join opens at ${formatHHmm(opensAtIst)}`}
+                </AppText>
+              </View>
+            )}
             <Pressable
-              onPress={onJoin}
-              disabled={joining}
+              onPress={copyLink}
               accessibilityRole="button"
-              accessibilityLabel="Join on Google Meet"
-              accessibilityState={{ busy: joining }}
+              accessibilityLabel={
+                copied ? 'Meet link copied' : 'Copy Google Meet link'
+              }
+              hitSlop={spacing.xs}
               style={({ pressed }) => [
                 styles.control,
-                styles.join,
+                styles.copy,
                 pressed && styles.pressed,
               ]}
             >
-              {joining ? (
-                <ActivityIndicator color={colors.onPrimary} />
-              ) : (
-                <>
-                  <MeetLogo size={size.icon} color={colors.onPrimary} />
-                  <AppText variant="bodyMedium" color="onPrimary">
-                    Join on Google Meet
-                  </AppText>
-                </>
-              )}
+              <CopyIcon
+                color={copied ? colors.text : colors.muted}
+                size={size.icon}
+                strokeWidth={1.75}
+              />
             </Pressable>
-          ) : (
-            <View
-              accessible
-              accessibilityRole="button"
-              accessibilityState={{ disabled: true }}
-              style={[styles.control, styles.join, styles.joinDisabled]}
-            >
-              <AppText variant="bodyMedium" color="muted">
-                {`Join opens at ${formatHHmm(opensAtIst)}`}
-              </AppText>
-            </View>
-          )}
-          <Pressable
-            onPress={copyLink}
-            accessibilityRole="button"
-            accessibilityLabel={
-              copied ? 'Meet link copied' : 'Copy Google Meet link'
-            }
-            hitSlop={spacing.xs}
-            style={({ pressed }) => [
-              styles.control,
-              styles.copy,
-              pressed && styles.pressed,
-            ]}
-          >
-            <CopyIcon
-              color={copied ? colors.text : colors.muted}
-              size={size.icon}
-              strokeWidth={1.75}
-            />
-          </Pressable>
-        </View>
+          </View>
+        )}
       </Card>
     </Animated.View>
   );
@@ -223,6 +250,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
   },
   actions: { flexDirection: 'row', gap: spacing.sm },
+  renew: { gap: spacing.md },
   control: {
     height: size.controlFeature,
     borderRadius: radius.md,

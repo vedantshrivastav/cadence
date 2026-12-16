@@ -199,6 +199,7 @@ export function HomeScreen() {
               joining={joiningId === nextClass._id}
               onJoin={() => join(nextClass._id)}
               onCopied={() => showToast('Link copied')}
+              onRenew={goToPlans}
             />
           ) : (
             <Card variant="quiet">
