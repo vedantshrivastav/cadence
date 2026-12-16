@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { Announcement } from "../models/Announcement.js";
 import { Resource } from "../models/Resource.js";
+import { Batch } from "../models/Batch.js";
 import { User } from "../models/User.js";
 import { currentUserId } from "../middleware/auth.js";
 import { activeSubscriptions } from "../services/subscription.service.js";
@@ -29,14 +30,20 @@ export async function listResources(req: Request, res: Response) {
     res.json({ success: true, resources: [], message: "Subscribe to access practice material" });
     return;
   }
-  const resources = await Resource.find({
-    $or: subs.map((s) => ({
-      instrument: s.instrument,
-      ...(s.batch
-        ? { $or: [{ batch: { $exists: false } }, { batch: null }, { batch: s.batch }] }
-        : { $or: [{ batch: { $exists: false } }, { batch: null }] }),
-    })),
-  })
+  // Batch-only items (class recordings) go to students of that batch. A student without a
+  // pinned batch attends every batch of their instrument + plan, so they get all of those.
+  const filters = await Promise.all(
+    subs.map(async (s) => {
+      const batchIds = s.batch
+        ? [s.batch]
+        : (await Batch.find({ instrument: s.instrument, classesPerWeek: s.classesPerWeek }).select("_id").lean()).map(
+            (b) => b._id,
+          );
+      // `batch: null` also matches items with no batch field (shared with the whole instrument).
+      return { instrument: s.instrument, $or: [{ batch: null }, { batch: { $in: batchIds } }] };
+    }),
+  );
+  const resources = await Resource.find({ $or: filters })
     .sort({ createdAt: -1 })
     .lean();
   res.json({ success: true, resources });

@@ -43,11 +43,15 @@ export function LearnScreen({ route }: LearnScreenProps<'Learn'>) {
   }, [subscriptions, reloadPractice]);
 
   const active = tab === 'updates' ? updates : practice;
+  const resources = practice.data?.resources ?? [];
+  const locked = !isAdmin && subscriptions.length === 0;
+  const goToPlans = () => rootNavigation.navigate('Main', { screen: 'PlansTab', params: { screen: 'Plans' } });
 
   return (
     <Screen onRefresh={active.refresh} refreshing={active.refreshing}>
       <View style={styles.tabs} accessibilityRole="tablist">
         <Chip label="Updates" selected={tab === 'updates'} onPress={() => setTab('updates')} />
+        <Chip label="Past classes" selected={tab === 'classes'} onPress={() => setTab('classes')} />
         <Chip label="Practice" selected={tab === 'practice'} onPress={() => setTab('practice')} />
       </View>
 
@@ -55,18 +59,18 @@ export function LearnScreen({ route }: LearnScreenProps<'Learn'>) {
         <ActivityIndicator style={styles.spinner} size="large" color={colors.primary} />
       ) : active.error && !active.data ? (
         <Card>
-          <AppText style={styles.bold}>Couldn't load {tab === 'updates' ? 'updates' : 'practice material'}</AppText>
+          <AppText style={styles.bold}>
+            Couldn't load {tab === 'updates' ? 'updates' : tab === 'classes' ? 'past classes' : 'practice material'}
+          </AppText>
           <AppText color="textSecondary">{active.error}</AppText>
           <Button title="Try again" variant="secondary" onPress={active.reload} />
         </Card>
       ) : tab === 'updates' ? (
         <Updates items={updates.data?.announcements ?? []} />
+      ) : tab === 'classes' ? (
+        <PastClasses items={resources.filter(r => r.type === 'recording')} locked={locked} onViewPlans={goToPlans} />
       ) : (
-        <Practice
-          items={practice.data?.resources ?? []}
-          locked={!isAdmin && subscriptions.length === 0}
-          onViewPlans={() => rootNavigation.navigate('Main', { screen: 'PlansTab', params: { screen: 'Plans' } })}
-        />
+        <Practice items={resources.filter(r => r.type !== 'recording')} locked={locked} onViewPlans={goToPlans} />
       )}
     </Screen>
   );
@@ -81,6 +85,37 @@ function Updates({ items }: { items: Announcement[] }) {
     <View style={styles.list}>
       {items.map(a => (
         <AnnouncementItem key={a._id} item={a} />
+      ))}
+    </View>
+  );
+}
+
+async function openResource(r: Resource) {
+  try {
+    await Linking.openURL(r.url);
+  } catch {
+    Alert.alert('Could not open', 'No app on this phone can open this link.');
+  }
+}
+
+// ----- Past classes tab -----
+function PastClasses({ items, locked, onViewPlans }: { items: Resource[]; locked: boolean; onViewPlans: () => void }) {
+  if (locked) {
+    return (
+      <Card variant="hero">
+        <AppText variant="heading">Class recordings are for subscribers</AppText>
+        <AppText color="muted">Watch your past classes again when you subscribe.</AppText>
+        <Button title="View plans" onPress={onViewPlans} />
+      </Card>
+    );
+  }
+  if (items.length === 0) {
+    return <Empty title="No recordings yet" body="Recordings of your classes will appear here after each class." />;
+  }
+  return (
+    <View style={styles.list}>
+      {items.map(r => (
+        <ResourceItem key={r._id} item={r} onOpen={() => openResource(r)} />
       ))}
     </View>
   );
@@ -105,7 +140,7 @@ function Practice({ items, locked, onViewPlans }: { items: Resource[]; locked: b
           Practice material is for subscribers
         </AppText>
         <AppText color="muted">
-          Get sheet music, practice videos and recordings of your classes when you subscribe.
+          Get sheet music and practice videos when you subscribe.
         </AppText>
         <Button title="View plans" onPress={onViewPlans} />
       </Card>
@@ -113,16 +148,8 @@ function Practice({ items, locked, onViewPlans }: { items: Resource[]; locked: b
   }
 
   if (items.length === 0) {
-    return <Empty title="Nothing here yet" body="Your teachers will share sheet music, practice videos and class recordings here." />;
+    return <Empty title="Nothing here yet" body="Your teachers will share sheet music and practice videos here." />;
   }
-
-  const open = async (r: Resource) => {
-    try {
-      await Linking.openURL(r.url);
-    } catch {
-      Alert.alert('Could not open', 'No app on this phone can open this link.');
-    }
-  };
 
   return (
     <View style={styles.list}>
@@ -151,7 +178,7 @@ function Practice({ items, locked, onViewPlans }: { items: Resource[]; locked: b
       {shown.length === 0 ? (
         <AppText color="textSecondary">Nothing matches these filters.</AppText>
       ) : (
-        shown.map(r => <ResourceItem key={r._id} item={r} onOpen={() => open(r)} />)
+        shown.map(r => <ResourceItem key={r._id} item={r} onOpen={() => openResource(r)} />)
       )}
     </View>
   );

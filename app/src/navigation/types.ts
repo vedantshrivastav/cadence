@@ -27,7 +27,7 @@ export type PlansStackParamList = {
   Plans: undefined;
   PaymentSuccess: { instrument: Instrument; planName: string; endsAt: string | null; batchTitle: string | null };
 };
-export type LearnTab = 'updates' | 'practice';
+export type LearnTab = 'updates' | 'classes' | 'practice';
 export type LearnStackParamList = { Learn: { tab?: LearnTab } | undefined };
 export type ProfileStackParamList = { Profile: undefined; EditProfile: undefined };
 export type AdminStackParamList = {
