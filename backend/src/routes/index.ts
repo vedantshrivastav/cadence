@@ -19,6 +19,7 @@ if (devLoginEnabled) {
 }
 api.get("/plans", cls.listPlans);
 api.get("/batches", cls.listBatches);
+api.get("/receipts/:id", pay.receiptPdf); // token-protected link from /payments/:id/receipt-link
 
 // ---------- Logged in (phone may not be verified yet) ----------
 api.use(requireAuth);
@@ -33,6 +34,7 @@ api.use(requireVerifiedPhone);
 api.post("/payments/orders", v(S.createOrderSchema), pay.createPaymentOrder);
 api.post("/payments/verify", v(S.verifyPaymentSchema), pay.verifyPayment);
 api.get("/payments/me", pay.myPayments);
+api.post("/payments/:id/receipt-link", pay.receiptLink);
 
 api.get("/classes/me", cls.myClasses);
 api.post("/classes/:batchId/join", cls.joinClass);

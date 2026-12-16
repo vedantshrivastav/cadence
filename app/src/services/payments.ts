@@ -11,4 +11,7 @@ export const paymentsService = {
     api.post<{ payment: Payment; subscription: Subscription | null }>('/payments/verify', body),
 
   history: () => api.get<{ payments: Payment[] }>('/payments/me'),
+
+  /** Short-lived (5 min) API path to the PDF receipt of a paid payment. */
+  receiptLink: (paymentId: string) => api.post<{ path: string }>(`/payments/${paymentId}/receipt-link`),
 };

@@ -21,6 +21,10 @@ const envSchema = z.object({
   /** Google account email of the academy admin (created by `npm run seed`). */
   ADMIN_EMAIL: z.string().optional(),
   CORS_ORIGINS: z.string().default("*"),
+  /** Shown at the top of PDF receipts. */
+  ACADEMY_NAME: z.string().default("Cadence Music Academy"),
+  /** Optional contact line under the name on receipts, e.g. "hello@cadence.in · +91 90000 00000". */
+  ACADEMY_CONTACT: z.string().optional(),
   /** Enables POST /api/auth/dev-login (test users, no Google/OTP). Ignored when NODE_ENV=production. */
   DEV_LOGIN_ENABLED: z.enum(["true", "false"]).default("false").transform((v) => v === "true"),
 });
