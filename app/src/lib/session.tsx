@@ -1,8 +1,9 @@
-import { createContext, use, useCallback, useEffect, useState, type PropsWithChildren } from 'react';
+import { createContext, use, useCallback, useEffect, useRef, useState, type PropsWithChildren } from 'react';
 
 import { setAuthToken, setUnauthorizedHandler } from '@/lib/api';
 import { googleSignOut } from '@/lib/googleAuth';
 import { firebaseSignOut } from '@/lib/phoneAuth';
+import { registerForPush, unregisterPush } from '@/lib/push';
 import { tokenStorage } from '@/lib/storage';
 import { authService } from '@/services/auth';
 import type { AuthResponse, Subscription, User } from '@/types/api';
@@ -35,11 +36,20 @@ export function SessionProvider({ children }: PropsWithChildren) {
   const [user, setUser] = useState<User | null>(null);
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
 
+  // Guards against re-entry: a 401 while clearing the push token would call signOut again.
+  const signingOut = useRef(false);
   const signOut = useCallback(async () => {
-    setAuthToken(null);
-    setUser(null);
-    setSubscriptions([]);
-    await Promise.all([tokenStorage.clear(), googleSignOut(), firebaseSignOut()]);
+    if (signingOut.current) return;
+    signingOut.current = true;
+    try {
+      await unregisterPush();
+      setAuthToken(null);
+      setUser(null);
+      setSubscriptions([]);
+      await Promise.all([tokenStorage.clear(), googleSignOut(), firebaseSignOut()]);
+    } finally {
+      signingOut.current = false;
+    }
   }, []);
 
   const refresh = useCallback(async () => {
@@ -68,6 +78,22 @@ export function SessionProvider({ children }: PropsWithChildren) {
     })();
     return () => setUnauthorizedHandler(null);
   }, [refresh, signOut]);
+
+  // Class reminders: students with a verified phone (the ones who can have classes) register this device.
+  const pushUserId = user?.role === 'student' && user.phoneVerified ? user.id : null;
+  useEffect(() => {
+    if (!pushUserId) return;
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
+    registerForPush().then(stop => {
+      if (cancelled) stop();
+      else cleanup = stop;
+    });
+    return () => {
+      cancelled = true;
+      cleanup?.();
+    };
+  }, [pushUserId]);
 
   const signIn = useCallback(async (res: AuthResponse) => {
     setAuthToken(res.token);

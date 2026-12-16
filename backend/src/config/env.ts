@@ -14,7 +14,7 @@ const envSchema = z.object({
   GOOGLE_CLIENT_IDS: z.string().min(1).transform((s) => s.split(",").map((x) => x.trim()).filter(Boolean)),
   /** Firebase project used for Phone Auth (OTP). Project ID alone is enough to verify tokens. */
   FIREBASE_PROJECT_ID: z.string().min(1),
-  /** Optional service-account credentials (only needed if you later use other Firebase Admin features). */
+  /** Service-account credentials. Not needed for OTP; required to send class reminder push notifications. */
   FIREBASE_CLIENT_EMAIL: z.string().optional(),
   FIREBASE_PRIVATE_KEY: z.string().optional(),
   ADMIN_NAME: z.string().default("Cadence Admin"),

@@ -27,7 +27,7 @@ export async function verifyGoogleIdToken(idToken: string): Promise<GoogleProfil
 }
 
 // ---------- Firebase Phone Auth (OTP) ----------
-const firebaseApp =
+export const firebaseApp =
   getApps()[0] ??
   initializeApp({
     projectId: env.FIREBASE_PROJECT_ID,
