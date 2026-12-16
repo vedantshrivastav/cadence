@@ -59,8 +59,7 @@ export function NextClassCard({ cls, now, joining, onJoin, onCopied }: Props) {
     : null;
   const isLive = !!start && !!end && now >= start && now < end;
   const msToStart = start ? start.getTime() - now.getTime() : Infinity;
-  // const canJoin = isLive || msToStart <= JOIN_OPENS_BEFORE_MS;
-  const canJoin = true;
+  const canJoin = isLive || msToStart <= JOIN_OPENS_BEFORE_MS;
 
   // ----- Entrance: one fade + rise -----
   const enter = useRef(new Animated.Value(0)).current;
