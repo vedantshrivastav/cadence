@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cadence mark: an open note head ("C") on the stave. Source: app/assets/logo/cadence-icon.svg.
+     Scaled to 2/3 so it sits inside the adaptive icon safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <group android:pivotX="512" android:pivotY="512" android:scaleX="0.667" android:scaleY="0.667">
+        <path
+            android:pathData="M232,392 L792,392 M232,452 L792,452 M232,512 L792,512 M232,572 L792,572 M232,632 L792,632"
+            android:strokeColor="#F2F4F8"
+            android:strokeAlpha="0.28"
+            android:strokeWidth="10"
+            android:strokeLineCap="round" />
+        <group android:pivotX="512" android:pivotY="512" android:rotation="-20">
+            <path
+                android:pathData="M644.4,439.4 A168,118 0 1,0 644.4,584.6"
+                android:strokeColor="#F2F4F8"
+                android:strokeWidth="64"
+                android:strokeLineCap="round" />
+        </group>
+    </group>
+</vector>
