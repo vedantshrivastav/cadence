@@ -225,5 +225,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: spacing.sm },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },
-  bold: { fontWeight: '600', flexShrink: 1 },
+  bold: { fontWeight: '500', flexShrink: 1 },
 });
