@@ -100,7 +100,7 @@ export function ImportStudentsScreen({ navigation }: AdminScreenProps<'ImportStu
 }
 
 const styles = StyleSheet.create({
-  bold: { fontWeight: '600' },
+  bold: { fontWeight: '500' },
   mono: { fontFamily: 'monospace' },
   input: {
     minHeight: 180,
