@@ -2,7 +2,7 @@ import { Lock } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
-import { Button } from '@/components/Button';
+import { SlideToConfirm } from '@/components/SlideToConfirm';
 import { colors, size, spacing } from '@/theme';
 
 interface Props {
@@ -15,7 +15,7 @@ interface Props {
   onPay: () => void;
 }
 
-/** Pinned bar at the bottom of the Plans screen. The Pay button is the screen's one accent fill. */
+/** Pinned bar at the bottom of the Plans screen. Slide to pay is the screen's one bright element. */
 export function CheckoutBar({ summary, total, buttonTitle, disabled, loading, onPay }: Props) {
   return (
     <View style={styles.bar}>
@@ -25,7 +25,7 @@ export function CheckoutBar({ summary, total, buttonTitle, disabled, loading, on
         </AppText>
         {total && <AppText variant="title">{total}</AppText>}
       </View>
-      <Button title={buttonTitle} onPress={onPay} disabled={disabled} loading={loading} />
+      <SlideToConfirm label={buttonTitle} onConfirm={onPay} disabled={disabled} busy={loading} />
       <View style={styles.secure}>
         <Lock color={colors.muted} size={size.iconSmall} strokeWidth={1.75} />
         <AppText variant="caption" color="muted">

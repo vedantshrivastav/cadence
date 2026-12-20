@@ -168,9 +168,11 @@ export function PlansScreen({ navigation }: PlansScreenProps<'Plans'>) {
   const buttonTitle =
     stage === 'verifying'
       ? 'Confirming payment…'
-      : plan
-        ? `${activeSub ? 'Renew' : 'Pay'} ${formatRupees(plan.pricePaise)} with UPI`
-        : 'Pay with UPI';
+      : busy
+        ? 'Opening payment…'
+        : plan
+          ? `Slide to ${activeSub ? 'renew' : 'pay'} ${formatRupees(plan.pricePaise)}`
+          : 'Slide to pay';
 
   return (
     <Screen
@@ -182,7 +184,7 @@ export function PlansScreen({ navigation }: PlansScreenProps<'Plans'>) {
           total={plan ? formatRupees(plan.pricePaise) : null}
           buttonTitle={buttonTitle}
           disabled={!!missing}
-          loading={busy && stage !== 'verifying'}
+          loading={busy}
           onPay={pay}
         />
       }>
