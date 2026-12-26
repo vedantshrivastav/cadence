@@ -195,7 +195,7 @@ export function ListState({
 const styles = StyleSheet.create({
   field: { gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  bold: { fontWeight: '600' },
+  bold: { fontWeight: '500' },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   flex: { flex: 1 },
   flexGap: { flex: 1, gap: 2 },
