@@ -48,7 +48,7 @@ const stackScreenOptions = {
   headerShadowVisible: false,
   headerStyle: { backgroundColor: colors.background },
   headerTintColor: colors.text,
-  headerTitleStyle: { fontFamily: fonts.display, fontWeight: '600' as const },
+  headerTitleStyle: { fontFamily: fonts.display, fontWeight: '500' as const },
   contentStyle: { backgroundColor: colors.background },
 };
 
