@@ -39,5 +39,5 @@ export function Avatar({ name, url, size = 44, onPress }: Props) {
 const styles = StyleSheet.create({
   ring: { borderWidth: 1, borderColor: colors.borderStrong },
   initials: { backgroundColor: colors.surfaceRaised, alignItems: 'center', justifyContent: 'center' },
-  text: { fontFamily: fonts.display, fontWeight: '600' },
+  text: { fontFamily: fonts.display, fontWeight: '500' },
 });
