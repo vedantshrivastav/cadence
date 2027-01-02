@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, size, spacing } from '@/theme';
 
 interface Props {
   label: string;
@@ -33,6 +33,6 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: radius.pill,
   },
-  dot: { width: 6, height: 6, borderRadius: 3 },
+  dot: { width: size.dotSmall, height: size.dotSmall, borderRadius: size.dotSmall / 2 },
   text: { fontWeight: '500' },
 });

@@ -144,6 +144,7 @@ export const size = {
   /** Touch-height list row. */
   row: 44,
   dot: 8,
+  dotSmall: 6,
   /** Timetable columns. */
   scheduleDay: 48,
   scheduleTime: 80,
